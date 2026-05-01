@@ -1,0 +1,45 @@
+name: Actualizar contador en Portafolio
+
+# 1. ¿Cuándo se ejecuta esto?
+on:
+  push:
+    branches: [ "main" ] # Si usas "master", cámbialo aquí
+
+jobs:
+  update-portfolio:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repo de ejercicios
+        uses: actions/checkout@v3
+
+      - name: Contar los ejercicios resueltos
+        id: contador
+        run: |
+          # Esto cuenta cuántas carpetas de ejercicios hay. 
+          # Asume que cada ejercicio está en una subcarpeta (ej: /python/ejercicio-1/)
+          CANTIDAD=$(find . -mindepth 2 -maxdepth 2 -type d | wc -l)
+          echo "total=$CANTIDAD" >> $GITHUB_OUTPUT
+
+      - name: Actualizar el Portafolio
+        run: |
+          # A. Clonar tu portafolio
+          git clone https://${{ secrets.TOKEN_PORTAFOLIO }}@github.com/AldoGumbi/PortafolioV2.git temporal
+          cd temporal
+          
+          # Guardamos el número en una variable
+          NUEVO_TOTAL=${{ steps.contador.outputs.total }}
+          
+          # Ruta al archivo (Ajusta esta ruta a la real de tu proyecto)
+          ARCHIVO="src/components/Projects.tsx"
+          
+          # 3. La magia del reemplazo:
+          # Buscamos cualquier línea que termine con //CONTADOR_EJERCICIOS
+          # y la reemplazamos por tu línea actualizada con el nuevo número.
+          sed -i "s|.*//CONTADOR_EJERCICIOS|          <h2 className='tituloSeccion'>Principales proyectos $NUEVO_TOTAL</h2> //CONTADOR_EJERCICIOS|g" $ARCHIVO
+          
+          # 4. Configurar y subir cambios
+          git config user.name "GitHub Action Bot"
+          git config user.email "action@github.com"
+          git add $ARCHIVO
+          git commit -m "Auto-update: Ahora hay $NUEVO_TOTAL proyectos en la lista"
+          git push
