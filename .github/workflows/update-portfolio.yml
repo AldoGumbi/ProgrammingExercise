@@ -17,8 +17,7 @@ jobs:
         run: |
           # Esto cuenta cuántas carpetas de ejercicios hay. 
           # Asume que cada ejercicio está en una subcarpeta (ej: /python/ejercicio-1/)
-          CANTIDAD=$(find . -mindepth 2 -maxdepth 2 -type d | wc -l)
-          echo "total=$CANTIDAD" >> $GITHUB_OUTPUT
+          CANTIDAD=$(find . -mindepth 2 -maxdepth 2 -type d -not -path '*/.*' | wc -l)          echo "total=$CANTIDAD" >> $GITHUB_OUTPUT
 
       - name: Actualizar el Portafolio
         run: |
